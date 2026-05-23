@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZeiSan — Trợ lý khai thuế Nhật cho người Việt</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0f1219; --ink-soft: #2a3141; --ink-muted: #6b7591;
+    --bg: #f5f4ef; --bg-card: #fdfcf8;
+    --accent: #1a4fd6; --accent-light: #e8eefb; --accent-hover: #1340b8;
+    --gold: #c8a84b; --gold-light: #fdf5e0;
+    --success: #14784a; --danger: #c0392b;
+    --border: #e0ddd5;
+    --shadow: 0 2px 16px rgba(15,18,25,0.08);
+    --shadow-lg: 0 8px 40px rgba(15,18,25,0.13);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 64px;
+    background: rgba(245,244,239,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Noto Serif JP', serif; font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .logo span { color: var(--accent); }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav ul a { text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 500; transition: color .2s; }
+  nav ul a:hover { color: var(--ink); }
+  .nav-cta { background: var(--accent); color: #fff; border: none; padding: 9px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s; font-family: inherit; }
+  .nav-cta:hover { background: var(--accent-hover); }
+
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 48px 80px; position: relative; overflow: hidden; }
+  .hero-grid { position: absolute; inset: 0; opacity: 0.03; background-image: repeating-linear-gradient(0deg, var(--ink) 0, var(--ink) 1px, transparent 0, transparent 60px), repeating-linear-gradient(90deg, var(--ink) 0, var(--ink) 1px, transparent 0, transparent 60px); }
+  .hero-kanji { position: absolute; right: -20px; top: 50%; transform: translateY(-50%); font-family: 'Noto Serif JP', serif; font-size: 320px; font-weight: 300; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(26,79,214,0.07); pointer-events: none; user-select: none; }
+  .hero-content { max-width: 620px; position: relative; z-index: 2; animation: fadeUp .8s ease forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-light); color: var(--accent); padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 600; margin-bottom: 28px; border: 1px solid rgba(26,79,214,0.15); }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+  h1 { font-family: 'Noto Serif JP', serif; font-size: clamp(36px, 4.5vw, 56px); font-weight: 600; line-height: 1.18; color: var(--ink); margin-bottom: 20px; letter-spacing: -1px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { font-size: 18px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 40px; font-weight: 400; max-width: 520px; }
+  .hero-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .hero-form input { flex: 1; min-width: 220px; padding: 14px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-card); font-size: 15px; font-family: inherit; color: var(--ink); outline: none; transition: border-color .2s; }
+  .hero-form input:focus { border-color: var(--accent); }
+  .hero-form button { background: var(--accent); color: #fff; border: none; padding: 14px 28px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .2s, transform .1s; white-space: nowrap; }
+  .hero-form button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .hero-trust { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--ink-muted); flex-wrap: wrap; }
+  .trust-item { display: flex; align-items: center; gap: 6px; }
+
+  .stats-bar { background: var(--ink); color: #fff; padding: 28px 48px; display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 32px; font-weight: 700; color: #fff; font-family: 'Noto Serif JP', serif; }
+  .stat-num span { color: var(--gold); }
+  .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  section { padding: 100px 48px; }
+  .section-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  h2 { font-family: 'Noto Serif JP', serif; font-size: clamp(28px, 3vw, 42px); font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 16px; letter-spacing: -0.5px; }
+  .section-sub { font-size: 17px; color: var(--ink-muted); max-width: 540px; line-height: 1.7; }
+
+  .problem { background: var(--bg-card); }
+  .problem-inner { max-width: 1100px; margin: 0 auto; }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 60px; }
+  .pain-list { display: flex; flex-direction: column; gap: 20px; }
+  .pain-item { display: flex; gap: 16px; align-items: flex-start; background: var(--bg); border: 1px solid var(--border); padding: 20px 24px; border-radius: 12px; }
+  .pain-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .pain-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .pain-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.6; }
+  .pain-cost { background: var(--gold-light); border: 1px solid rgba(200,168,75,0.3); padding: 24px; border-radius: 12px; margin-top: 8px; }
+  .pain-cost-num { font-family: 'Noto Serif JP', serif; font-size: 48px; font-weight: 600; color: var(--gold); line-height: 1; }
+  .pain-cost-label { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+  .pain-cost-sub { font-size: 13px; color: var(--ink-muted); margin-top: 12px; line-height: 1.6; }
+
+  .demo { background: var(--bg); }
+  .demo-inner { max-width: 1100px; margin: 0 auto; }
+  .demo-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; flex-wrap: wrap; gap: 20px; }
+  .demo-tabs { display: flex; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); padding: 4px; border-radius: 10px; }
+  .demo-tab { padding: 8px 18px; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: var(--ink-muted); font-family: inherit; transition: all .2s; }
+  .demo-tab.active { background: var(--accent); color: #fff; }
+  .demo-tab:hover:not(.active) { color: var(--ink); background: var(--border); }
+  .demo-window { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .demo-topbar { background: var(--ink); padding: 12px 20px; display: flex; align-items: center; gap: 8px; }
+  .dot-r { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+  .dot-y { width: 12px; height: 12px; border-radius: 50%; background: #febc2e; }
+  .dot-g { width: 12px; height: 12px; border-radius: 50%; background: #28c840; }
+  .demo-topbar-title { color: rgba(255,255,255,0.5); font-size: 13px; margin-left: auto; margin-right: auto; }
+  .demo-body { padding: 32px; display: none; }
+  .demo-body.active { display: block; }
+
+  .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 48px; text-align: center; cursor: pointer; transition: all .2s; background: var(--bg); margin-bottom: 24px; }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+  .upload-icon { font-size: 48px; margin-bottom: 12px; }
+  .upload-title { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .upload-sub { font-size: 14px; color: var(--ink-muted); }
+  .form-chips { display: flex; gap: 12px; flex-wrap: wrap; }
+  .form-chip { cursor: pointer; flex: 1; min-width: 140px; padding: 16px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; transition: all .2s; }
+  .chip-blue { background: var(--accent-light); border: 1px dashed var(--accent); color: var(--accent); }
+  .chip-gold { background: var(--gold-light); border: 1px dashed var(--gold); color: #a07830; }
+  .chip-gray { background: var(--bg); border: 1px dashed var(--border); color: var(--ink-muted); }
+  .chip-sub { font-weight: 400; color: var(--ink-muted); display: block; margin-top: 2px; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .result-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .result-card-header { background: var(--ink); padding: 12px 16px; }
+  .result-card-header h4 { color: #fff; font-size: 13px; font-weight: 600; }
+  .result-card-body { padding: 20px; }
+  .field-row { margin-bottom: 16px; }
+  .field-label { font-size: 11px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .field-jp { font-family: 'Noto Serif JP', serif; font-size: 13px; color: var(--ink-soft); margin-bottom: 2px; }
+  .field-vn { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .field-explain { font-size: 13px; color: var(--ink-muted); margin-top: 4px; line-height: 1.5; }
+  .field-value { font-size: 20px; font-weight: 700; color: var(--accent); font-family: 'Noto Serif JP', serif; }
+  .field-value.red { color: var(--danger); }
+  .field-value.gold { color: var(--gold); }
+  .ai-advice { background: linear-gradient(135deg, var(--accent-light), #edf1fb); border: 1px solid rgba(26,79,214,0.15); border-radius: 12px; padding: 20px; margin-top: 24px; }
+  .ai-advice-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ai-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+  .ai-advice-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .ai-advice-list { display: flex; flex-direction: column; gap: 8px; }
+  .ai-tip { display: flex; gap: 10px; align-items: flex-start; }
+  .tip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex-shrink: 0; }
+  .tip-text { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+  .tip-text strong { color: var(--accent); }
+
+  .chat-messages { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+  .msg { max-width: 82%; }
+  .msg.user { align-self: flex-end; }
+  .msg.ai { align-self: flex-start; }
+  .msg-bubble { padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.6; }
+  .msg.user .msg-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai .msg-bubble { background: var(--bg); border: 1px solid var(--border); color: var(--ink); border-bottom-left-radius: 4px; }
+  .msg-meta { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+  .msg.user .msg-meta { text-align: right; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input { flex: 1; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); font-size: 14px; font-family: inherit; color: var(--ink); outline: none; }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-send { background: var(--accent); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; cursor: pointer; font-size: 18px; transition: background .2s; }
+  .chat-send:hover { background: var(--accent-hover); }
+  .chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chat-sug { background: var(--accent-light); border: 1px solid rgba(26,79,214,0.2); color: var(--accent); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .chat-sug:hover { background: var(--accent); color: #fff; }
+
+  .how { background: var(--bg-card); }
+  .how-inner { max-width: 1100px; margin: 0 auto; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 60px; }
+  .step { position: relative; padding: 32px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; transition: box-shadow .2s, transform .2s; }
+  .step:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+  .step-num { font-family: 'Noto Serif JP', serif; font-size: 56px; font-weight: 600; color: var(--accent-light); line-height: 1; position: absolute; top: 16px; right: 20px; }
+  .step-icon { font-size: 32px; margin-bottom: 16px; }
+  .step-title { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+  .step-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.7; }
+
+  .pricing { background: var(--bg); }
+  .pricing-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 60px; }
+  .price-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 32px 28px; text-align: left; transition: box-shadow .2s; }
+  .price-card.featured { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: var(--shadow-lg); transform: translateY(-8px); }
+  .price-card:not(.featured):hover { box-shadow: var(--shadow); }
+  .plan-badge { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 16px; }
+  .price-card.featured .plan-badge { color: rgba(255,255,255,0.5); }
+  .plan-name { font-family: 'Noto Serif JP', serif; font-size: 24px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .price-card.featured .plan-name { color: #fff; }
+  .plan-price { font-size: 42px; font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 4px; font-family: 'Noto Serif JP', serif; }
+  .price-card.featured .plan-price { color: var(--gold); }
+  .plan-period { font-size: 13px; color: var(--ink-muted); margin-bottom: 24px; }
+  .price-card.featured .plan-period { color: rgba(255,255,255,0.5); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .plan-features li { font-size: 14px; color: var(--ink-soft); display: flex; gap: 10px; align-items: flex-start; }
+  .price-card.featured .plan-features li { color: rgba(255,255,255,0.8); }
+  .feat-check { color: var(--success); font-size: 15px; flex-shrink: 0; }
+  .price-card.featured .feat-check { color: var(--gold); }
+  .plan-btn { width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: all .2s; }
+  .plan-btn.outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
+  .plan-btn.outline:hover { border-color: var(--accent); color: var(--accent); }
+  .plan-btn.primary { background: var(--accent); color: #fff; }
+  .plan-btn.primary:hover { background: var(--accent-hover); }
+  .plan-btn.gold-btn { background: var(--gold); color: var(--ink); }
+  .plan-btn.gold-btn:hover { background: #b8962a; }
+
+  .disclaimer { background: var(--gold-light); border-top: 1px solid rgba(200,168,75,0.3); padding: 20px 48px; text-align: center; font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+  .disclaimer strong { color: var(--ink); }
+
+  footer { background: var(--ink); color: rgba(255,255,255,0.5); padding: 48px; text-align: center; font-size: 13px; line-height: 1.8; }
+  .footer-logo { font-family: 'Noto Serif JP', serif; font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 12px; }
+  .footer-logo span { color: var(--gold); }
+  footer a { color: rgba(255,255,255,0.4); text-decoration: none; }
+
+  .toast { position: fixed; bottom: 32px; right: 32px; z-index: 999; background: var(--success); color: #fff; padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: 600; box-shadow: var(--shadow-lg); transform: translateY(100px); opacity: 0; transition: all .4s cubic-bezier(.34,1.56,.64,1); display: flex; align-items: center; gap: 10px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    nav ul { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-kanji { font-size: 140px; right: -10px; }
+    section { padding: 60px 20px; }
+    .stats-bar { gap: 40px; padding: 24px 20px; }
+    .problem-grid, .result-grid, .steps, .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.featured { transform: none; }
+    .demo-header { flex-direction: column; align-items: flex-start; }
+    .demo-tabs { flex-wrap: wrap; }
+    .disclaimer { padding: 20px; }
+    footer { padding: 32px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-dot"></div>Zei<span>San</span></div>
+  <ul>
+    <li><a href="#problem">Vì sao cần</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#how">Cách dùng</a></li>
+    <li><a href="#pricing">Giá</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToWaitlist()">Đăng ký sớm →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid"></div>
+  <div class="hero-kanji">税</div>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="badge-dot"></div>Dành riêng cho người Việt tại Nhật</div>
+    <h1>確定申告<br>không còn là<br><em>ác mộng</em></h1>
+    <p class="hero-sub">ZeiSan dùng AI đọc form thuế Nhật, giải thích bằng tiếng Việt, hướng dẫn từng bước — tiết kiệm hàng chục nghìn yên tư vấn mỗi năm.</p>
+    <div class="hero-form" id="waitlist-form">
+      <input type="email" id="email-input" placeholder="Nhập email của bạn..." />
+      <button onclick="handleWaitlist()">Đăng ký sớm — miễn phí</button>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item">🔒 Bảo mật tuyệt đối</div>
+      <div class="trust-item">📋 Hỗ trợ, không thay 税理士</div>
+      <div class="trust-item">🇻🇳 100% tiếng Việt</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">60<span>万+</span></div><div class="stat-label">người Việt đang sống tại Nhật</div></div>
+  <div class="stat"><div class="stat-num">3<span>万</span>円</div><div class="stat-label">chi phí thuê 税理士 trung bình</div></div>
+  <div class="stat"><div class="stat-num">8<span>+</span></div><div class="stat-label">giờ khai thuế nếu tự làm</div></div>
+  <div class="stat"><div class="stat-num">30<span>分</span></div><div class="stat-label">với ZeiSan</div></div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="problem-inner">
+    <div class="section-label">Vấn đề</div>
+    <h2>Khai thuế tại Nhật —<br>tại sao lại khó vậy?</h2>
+    <p class="section-sub">Form tiếng Nhật dày đặc kanji, quy định thay đổi mỗi năm, chi phí chuyên gia đắt đỏ.</p>
+    <div class="problem-grid">
+      <div class="pain-list">
+        <div class="pain-item"><div class="pain-icon">📄</div><div><div class="pain-title">Form tiếng Nhật toàn chuyên ngữ</div><div class="pain-desc">扶養控除、基礎控除、医療費控除... Không biết nghĩa, không biết mình được khấu trừ gì, điền sai là thiệt.</div></div></div>
+        <div class="pain-item"><div class="pain-icon">💰</div><div><div class="pain-title">Thuê 税理士 rất đắt</div><div class="pain-desc">Tối thiểu 2-3 万円 cho 1 lần khai. Người có thu nhập phụ hay baito thêm → phí tăng theo độ phức tạp.</div></div></div>
+        <div class="pain-item"><div class="pain-icon">😰</div><div><div class="pain-title">Sợ khai sai, sợ bị phạt</div><div class="pain-desc">Khai thiếu có thể bị truy thu, bị phạt lãi. Nhiều người bỏ qua 確定申告 dù có quyền hoàn thuế.</div></div></div>
+        <div class="pain-item"><div class="pain-icon">⏰</div><div><div class="pain-title">Mất cả ngày cuối tuần tìm hiểu</div><div class="pain-desc">Đọc group Facebook, hỏi bạn bè, xem YouTube — thông tin lộn xộn, không biết tin nguồn nào.</div></div></div>
+      </div>
+      <div>
+        <div class="pain-cost">
+          <div class="pain-cost-num">5万円</div>
+          <div class="pain-cost-label">tiền hoàn thuế bị bỏ lỡ trung bình mỗi năm</div>
+          <div class="pain-cost-sub">Nhiều người Việt bỏ sót 扶養控除 (người thân ở VN), 医療費控除, ふるさと納税, iDeCo... vì không biết mình có quyền lợi đó.</div>
+        </div>
+        <div class="pain-cost" style="margin-top: 16px; background: var(--accent-light); border-color: rgba(26,79,214,0.2);">
+          <div class="pain-cost-num" style="color: var(--accent); font-size: 28px; line-height: 1.3;">ZeiSan giải quyết tất cả</div>
+          <div class="pain-cost-sub" style="margin-top: 8px;">AI đọc form → giải thích tiếng Việt → tính khoản khấu trừ → hướng dẫn điền từng dòng. Bạn chỉ cần làm theo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo" id="demo">
+  <div class="demo-inner">
+    <div class="demo-header">
+      <div><div class="section-label">Demo thực tế</div><h2>Thử ngay — không cần đăng ký</h2></div>
+      <div class="demo-tabs">
+        <button class="demo-tab active" onclick="switchTab('upload')">📤 Upload form</button>
+        <button class="demo-tab" onclick="switchTab('result')">📊 Kết quả</button>
+        <button class="demo-tab" onclick="switchTab('chat')">💬 Hỏi AI</button>
+      </div>
+    </div>
+    <div class="demo-window">
+      <div class="demo-topbar">
+        <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+        <div class="demo-topbar-title">ZeiSan — zeisan.jp</div>
+      </div>
+
+      <!-- Upload -->
+      <div class="demo-body active" id="tab-upload">
+        <p style="font-size:14px; color: var(--ink-muted); margin-bottom: 20px;">Chụp ảnh hoặc scan form thuế Nhật. ZeiSan đọc và giải thích toàn bộ bằng tiếng Việt.</p>
+        <div class="upload-zone" onclick="switchTab('result')">
+          <div class="upload-icon">📋</div>
+          <div class="upload-title">Kéo thả hoặc click để upload</div>
+          <div class="upload-sub">Hỗ trợ: 源泉徴収票, 年末調整, 確定申告 B-form, 給与明細<br><span style="color: var(--accent); font-weight: 600;">→ Click để xem demo</span></div>
+        </div>
+        <div class="form-chips">
+          <div class="form-chip chip-blue" onclick="switchTab('result')">📄 源泉徴収票<span class="chip-sub">Bảng giữ lại thuế</span></div>
+          <div class="form-chip chip-gold" onclick="switchTab('result')">📋 年末調整<span class="chip-sub">Điều chỉnh thuế cuối năm</span></div>
+          <div class="form-chip chip-gray" onclick="switchTab('result')">📝 確定申告<span class="chip-sub">Khai thuế cá nhân</span></div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="demo-body" id="tab-result">
+        <p style="font-size:13px; color: var(--success); font-weight: 600; margin-bottom: 20px;">✅ Đã phân tích: 源泉徴収票 — Nguyễn Văn A • Năm tài chính 2024</p>
+        <div class="result-grid">
+          <div class="result-card">
+            <div class="result-card-header"><h4>📊 Thông tin thu nhập</h4></div>
+            <div class="result-card-body">
+              <div class="field-row">
+                <div class="field-label">支払金額</div>
+                <div class="field-jp">支払金額</div>
+                <div class="field-vn">Tổng lương nhận được</div>
+                <div class="field-value">5,400,000 円</div>
+              </div>
+              <div class="field-row">
+                <div class="field-label">給与所得控除後の金額</div>
+                <div class="field-jp">給与所得控除後の金額</div>
+                <div class="field-vn">Sau khi trừ khấu trừ thu nhập</div>
+                <div class="field-value">3,820,000 円</div>
+              </div>
+              <div class="field-row">
+                <div class="field-label">源泉徴収税額</div>
+                <div class="field-jp">源泉徴収税額</div>
+                <div class="field-vn">Thuế đã bị giữ lại</div>
+                <div class="field-value red">182,300 円</div>
+              </div>
+            </div>
+          </div>
+          <div class="result-card">
+            <div class="result-card-header"><h4>💡 Khấu trừ bạn có thể dùng</h4></div>
+            <div class="result-card-body">
+              <div class="field-row">
+                <div class="field-label">Đã áp dụng</div>
+                <div class="field-vn">✅ 基礎控除 (Khấu trừ cơ bản)</div>
+                <div class="field-explain">480,000 円 — tất cả mọi người đều được hưởng</div>
+              </div>
+              <div class="field-row">
+                <div class="field-label">Có thể bổ sung</div>
+                <div class="field-vn" style="color: var(--gold);">⚠️ 扶養控除 — Người thân ở VN?</div>
+                <div class="field-explain">Nếu có bố/mẹ/anh/em ở VN đang được bạn chu cấp → khấu trừ thêm 380,000–630,000 円</div>
+              </div>
+              <div class="field-row">
+                <div class="field-vn" style="color: var(--accent);">💰 ふるさと納税 chưa dùng?</div>
+                <div class="field-explain">Với thu nhập này bạn có thể donate ~80,000 円 và nhận quà gần như miễn phí thuế</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ai-advice">
+          <div class="ai-advice-header"><div class="ai-badge">AI</div><div class="ai-advice-title">Phân tích & khuyến nghị từ ZeiSan</div></div>
+          <div class="ai-advice-list">
+            <div class="ai-tip"><div class="tip-dot"></div><div class="tip-text">Bạn có thể <strong>hoàn thuế ước tính 45,000–90,000 円</strong> nếu khai thêm 扶養控除 cho người thân ở VN. Cần chuẩn bị giấy tờ chứng minh quan hệ + hóa đơn chuyển tiền.</div></div>
+            <div class="ai-tip"><div class="tip-dot"></div><div class="tip-text">Deadline 確定申告 năm 2024 là <strong>ngày 17/3/2025</strong>. Còn thời gian chuẩn bị hồ sơ.</div></div>
+            <div class="ai-tip"><div class="tip-dot"></div><div class="tip-text">Thu nhập 540万円 → bracket <strong>20% thuế</strong>. Tối ưu iDeCo + NISA sẽ giảm đáng kể thuế phải đóng năm sau.</div></div>
+          </div>
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+          <button onclick="switchTab('chat')" style="background: var(--accent); color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;">Hỏi thêm AI →</button>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="demo-body" id="tab-chat">
+        <div class="chat-suggestions">
+          <button class="chat-sug" onclick="askSuggestion(this)">Tôi có bố mẹ ở VN, có được khấu trừ không?</button>
+          <button class="chat-sug" onclick="askSuggestion(this)">Làm sao để hoàn thuế nhanh nhất?</button>
+          <button class="chat-sug" onclick="askSuggestion(this)">ふるさと納税 tôi được bao nhiêu?</button>
+          <button class="chat-sug" onclick="askSuggestion(this)">Làm baito thêm có phải khai không?</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">
+            <div class="msg-bubble">Xin chào! Tôi là ZeiSan AI 🤖 Tôi đã đọc 源泉徴収票 của bạn rồi. Bạn có câu hỏi gì về thuế không? Cứ hỏi thẳng bằng tiếng Việt nhé!</div>
+            <div class="msg-meta">ZeiSan AI • Hôm nay</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="VD: Tôi có bố mẹ ở VN, có được khấu trừ không?" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="chat-send" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="section-label">Cách hoạt động</div>
+    <h2>3 bước, 30 phút, xong</h2>
+    <p class="section-sub">Không cần biết tiếng Nhật. Không cần hiểu luật thuế. ZeiSan lo hết.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div class="step-icon">📸</div><div class="step-title">Upload form thuế của bạn</div><div class="step-desc">Chụp ảnh 源泉徴収票, 年末調整 forms, hoặc tài liệu thuế khác. ZeiSan nhận JPEG, PNG, PDF.</div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-icon">🤖</div><div class="step-title">AI đọc & giải thích tiếng Việt</div><div class="step-desc">AI phân tích từng mục, giải thích rõ nghĩa, tính toán các khoản khấu trừ bạn có thể dùng — hoàn toàn bằng tiếng Việt.</div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-icon">✅</div><div class="step-title">Hướng dẫn điền & nộp</div><div class="step-desc">ZeiSan chỉ từng dòng cần điền gì, cần giấy tờ gì, nộp ở đâu — kể cả hỗ trợ nộp online qua e-Tax.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="section-label" style="text-align:center">Giá cả</div>
+    <h2 style="text-align:center">Rõ ràng, không ẩn phí</h2>
+    <p class="section-sub" style="margin: 0 auto; text-align:center">Bắt đầu miễn phí. Nâng cấp khi cần.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="plan-badge">Cơ bản</div>
+        <div class="plan-name">Miễn phí</div>
+        <div class="plan-price">¥0</div>
+        <div class="plan-period">mãi mãi</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span>1 lần giải thích 源泉徴収票/năm</li>
+          <li><span class="feat-check">✓</span>Giải thích 給与明細 hàng tháng</li>
+          <li><span class="feat-check">✓</span>5 câu hỏi AI/tháng</li>
+          <li><span class="feat-check">✓</span>Tính ふるさと納税 tối đa</li>
+        </ul>
+        <button class="plan-btn outline" onclick="scrollToWaitlist()">Bắt đầu miễn phí</button>
+      </div>
+      <div class="price-card featured">
+        <div class="plan-badge">Phổ biến nhất ⭐</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">¥500</div>
+        <div class="plan-period">mỗi tháng / ¥3,000 mỗi năm</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span>Tất cả tính năng Free</li>
+          <li><span class="feat-check">✓</span>Unlimited câu hỏi AI</li>
+          <li><span class="feat-check">✓</span>Hướng dẫn 年末調整 đầy đủ</li>
+          <li><span class="feat-check">✓</span>Tư vấn 扶養控除 người thân VN</li>
+          <li><span class="feat-check">✓</span>Lưu lịch sử tài liệu</li>
+          <li><span class="feat-check">✓</span>Cảnh báo ngưỡng 103万/130万円</li>
+        </ul>
+        <button class="plan-btn gold-btn" onclick="scrollToWaitlist()">Đăng ký sớm — 50% off</button>
+      </div>
+      <div class="price-card">
+        <div class="plan-badge">Mùa thuế</div>
+        <div class="plan-name">確定申告</div>
+        <div class="plan-price">¥5,000</div>
+        <div class="plan-period">một lần / mùa thuế</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span>Hướng dẫn 確定申告 A/B đầy đủ</li>
+          <li><span class="feat-check">✓</span>Tối ưu tất cả khoản khấu trừ</li>
+          <li><span class="feat-check">✓</span>Review hồ sơ trước khi nộp</li>
+          <li><span class="feat-check">✓</span>Hỗ trợ e-Tax online</li>
+          <li><span class="feat-check">✓</span>Chat support ưu tiên</li>
+        </ul>
+        <button class="plan-btn primary" onclick="scrollToWaitlist()">Đặt chỗ trước</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <strong>⚠️ Lưu ý pháp lý:</strong> ZeiSan là công cụ hỗ trợ tham khảo, <strong>không thay thế tư vấn của 税理士 có chứng chỉ</strong>. Với trường hợp phức tạp (kinh doanh cá nhân, thu nhập đa nguồn...), vui lòng tham khảo 税理士 chuyên nghiệp.
+</div>
+
+<footer>
+  <div class="footer-logo">Zei<span>San</span></div>
+  <p>Trợ lý khai thuế Nhật thông minh — dành riêng cho người Việt</p>
+  <p style="margin-top: 8px;">© 2025 ZeiSan. Được xây dựng với ❤️ bởi người Việt tại Nhật.</p>
+  <p style="margin-top: 12px; font-size: 12px;"><a href="#">Chính sách bảo mật</a> &nbsp;•&nbsp; <a href="#">Điều khoản sử dụng</a> &nbsp;•&nbsp; privacy@zeisan.jp</p>
+</footer>
+
+<div class="toast" id="toast">✅ Đăng ký thành công! Chúng tôi sẽ liên hệ sớm.</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.demo-body').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.demo-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  const idx = ['upload','result','chat'].indexOf(tab);
+  document.querySelectorAll('.demo-tab')[idx].classList.add('active');
+}
+
+function scrollToWaitlist() {
+  document.getElementById('waitlist-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => document.getElementById('email-input').focus(), 500);
+}
+
+function handleWaitlist() {
+  const email = document.getElementById('email-input').value;
+  if (!email || !email.includes('@')) {
+    const inp = document.getElementById('email-input');
+    inp.style.borderColor = 'var(--danger)';
+    inp.placeholder = 'Vui lòng nhập email hợp lệ';
+    setTimeout(() => { inp.style.borderColor = ''; inp.placeholder = 'Nhập email của bạn...'; }, 2000);
+    return;
+  }
+  document.getElementById('email-input').value = '';
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+const RESPONSES = {
+  fuyo: "✅ Có! Nếu bạn đang chu cấp cho bố/mẹ hay anh/chị/em ở VN, bạn có thể được 扶養控除. Cần chuẩn bị:\n① Giấy tờ chứng minh quan hệ (khai sinh, hộ khẩu — dịch công chứng tiếng Nhật)\n② Bằng chứng chu cấp tiền (receipt chuyển khoản Wise/SBI)\n\nMức khấu trừ: 380,000–630,000 円/người tùy tuổi.",
+  hoanthu: "Dựa trên 源泉徴収票 của bạn, ước tính hoàn lại khoảng 45,000–90,000 円 nếu khai đầy đủ 扶養控除. Nộp 確定申告 trước 17/3/2025 tại 税務署 hoặc qua e-Tax online. Tiền về tài khoản trong 3–6 tuần.",
+  furusato: "ふるさと納税 rất hay! Với thu nhập ~540万円, bạn có thể donate tối đa ~80,000 円 — chỉ tự trả 2,000 円, phần còn lại được khấu trừ thuế. Và bạn nhận quà tặng địa phương tương đương số tiền đóng góp 🎁",
+  baito: "Nếu thu nhập baito/làm thêm trong năm vượt 20万円 (ngoài lương chính), bạn bắt buộc phải nộp 確定申告 riêng. Dưới 20万円 thì không bắt buộc, nhưng nên khai nếu muốn hưởng hoàn thuế 扶養控除.",
+  default: "Câu hỏi hay! Để trả lời chính xác hơn, bạn có thể cho biết thêm về tình huống cụ thể không? Ví dụ: có thu nhập phụ không, có người thân ở VN không, hay đang hỏi về loại form nào?"
+};
+
+function getResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('bố') || m.includes('mẹ') || m.includes('anh') || m.includes('em') || m.includes('người thân') || m.includes('gia đình') || m.includes('扶養') || m.includes('fuyo') || m.includes('khấu trừ')) return RESPONSES.fuyo;
+  if (m.includes('hoàn') || m.includes('refund') || m.includes('lấy lại') || m.includes('nhanh nhất')) return RESPONSES.hoanthu;
+  if (m.includes('furusato') || m.includes('ふるさと') || m.includes('bao nhiêu') || m.includes('quà')) return RESPONSES.furusato;
+  if (m.includes('baito') || m.includes('làm thêm') || m.includes('thu nhập phụ') || m.includes('phụ')) return RESPONSES.baito;
+  return RESPONSES.default;
+}
+
+function appendMsg(role, text) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-meta">${role === 'user' ? 'Bạn' : 'ZeiSan AI'} • vừa xong</div>`;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+  return d;
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  appendMsg('user', msg);
+  const typing = appendMsg('ai', '⏳ ZeiSan đang phân tích...');
+  setTimeout(() => {
+    typing.querySelector('.msg-bubble').innerHTML = getResponse(msg).replace(/\n/g,'<br>');
+    document.getElementById('chat-messages').scrollTop = 9999;
+  }, 1100);
+}
+
+function askSuggestion(btn) {
+  document.getElementById('chat-input').value = btn.textContent;
+  sendChat();
+}
+</script>
+</body>
+</html>
